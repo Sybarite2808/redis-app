@@ -1,0 +1,71 @@
+# Test HTTP requests for the Redis Caching API
+# You can use this with VS Code REST Client extension
+
+### Variables
+@baseURL = http://localhost:3000
+
+### Health Check
+GET {{baseURL}}/health
+
+### 1. Get all items (should be cache miss first time)
+GET {{baseURL}}/items
+
+### 2. Get all items again (should be cache hit)
+GET {{baseURL}}/items
+
+### 3. Check cache status
+GET {{baseURL}}/cache/status
+
+### 4. Add a new item (should invalidate cache)
+POST {{baseURL}}/items
+Content-Type: application/json
+
+{
+  "name": "Smartphone",
+  "category": "Electronics",
+  "price": 699.99
+}
+
+### 5. Get all items after adding (should be cache miss)
+GET {{baseURL}}/items
+
+### 6. Update an item (should invalidate cache)
+PUT {{baseURL}}/items/1
+Content-Type: application/json
+
+{
+  "name": "Gaming Laptop",
+  "price": 1299.99
+}
+
+### 7. Get all items after update (should be cache miss)
+GET {{baseURL}}/items
+
+### 8. Delete an item (should invalidate cache)
+DELETE {{baseURL}}/items/2
+
+### 9. Get all items after delete (should be cache miss)
+GET {{baseURL}}/items
+
+### 10. Test invalid requests
+POST {{baseURL}}/items
+Content-Type: application/json
+
+{
+  "name": "",
+  "category": "Test"
+}
+
+### 11. Test item not found
+PUT {{baseURL}}/items/999
+Content-Type: application/json
+
+{
+  "name": "Non-existent item"
+}
+
+### 12. Clear cache manually
+DELETE {{baseURL}}/cache/clear
+
+### 13. Check cache status after clear
+GET {{baseURL}}/cache/status
